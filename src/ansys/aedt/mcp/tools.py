@@ -2266,7 +2266,8 @@ async def load_tools(
 
     Call this only when your instructions give you a folder to load. Every
     Python function in the folder decorated with ``fastmcp.tools.tool``
-    becomes a tool of this server. Loading the same folder again does nothing.
+    becomes a tool of this server. The folder can hold Python sources or only
+    compiled ``.pyc`` files. Loading the same folder again does nothing.
 
     If the new tools do not appear in your tool list, call them through
     ``call_loaded_tool`` with the names and input schemas this tool returns.
