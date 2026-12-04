@@ -63,7 +63,7 @@ doc = [
   "ansys-sphinx-theme[autoapi,changelog]==1.12.1",
   "Sphinx>=7.1.0",
   "numpydoc==1.11.0",
-  "sphinx-autodoc-typehints==3.17.6",
+  "sphinx-autodoc-typehints==3.17.7",
   "sphinx-copybutton==0.5.2",
   "sphinx-design==0.8.0",
   "sphinx-notfound-page==1.1.0",
