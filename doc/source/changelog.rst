@@ -9,6 +9,83 @@ This section contains the release notes for PyAEDT-MCP.
 
 .. towncrier release notes start
 
+`0.5.0 <https://github.com/ansys/pyaedt-mcp/releases/tag/v0.5.0>`_ - 2026-12-04
+===============================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Signtool
+          - `#181 <https://github.com/ansys/pyaedt-mcp/pull/181>`_
+
+        * - Restore Python 3.12 support
+          - `#192 <https://github.com/ansys/pyaedt-mcp/pull/192>`_
+
+
+  .. tab-item:: Documentation
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CONTRIBUTORS.md with the latest contributors
+          - `#179 <https://github.com/ansys/pyaedt-mcp/pull/179>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump https://github.com/astral-sh/ruff-pre-commit from v0.17.4 to 0.17.5 in the pre-commit group
+          - `#182 <https://github.com/ansys/pyaedt-mcp/pull/182>`_
+
+        * - Bump the pip-deps group with 3 updates
+          - `#183 <https://github.com/ansys/pyaedt-mcp/pull/183>`_
+
+        * - Bump the actions group with 16 updates
+          - `#184 <https://github.com/ansys/pyaedt-mcp/pull/184>`_
+
+        * - Bump https://github.com/crate-ci/typos from v1.53.0 to 5.0.7 in the pre-commit group
+          - `#190 <https://github.com/ansys/pyaedt-mcp/pull/190>`_
+
+        * - Bump sphinx-autodoc-typehints from 3.17.6 to 3.17.7 in the pip-deps group
+          - `#191 <https://github.com/ansys/pyaedt-mcp/pull/191>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v0.4.0
+          - `#178 <https://github.com/ansys/pyaedt-mcp/pull/178>`_
+
+        * - Add Python 3.15 support
+          - `#186 <https://github.com/ansys/pyaedt-mcp/pull/186>`_
+
+        * - Freeze hook versions in the \`\`.pre-commit-config.yaml\`\` file
+          - `#189 <https://github.com/ansys/pyaedt-mcp/pull/189>`_
+
+
+  .. tab-item:: Miscellaneous
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Use native PyAEDT psutil session discovery
+          - `#187 <https://github.com/ansys/pyaedt-mcp/pull/187>`_
+
+
 `0.4.0 <https://github.com/ansys/pyaedt-mcp/releases/tag/v0.4.0>`_ - November 20, 2026
 ======================================================================================
 
