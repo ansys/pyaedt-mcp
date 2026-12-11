@@ -2318,6 +2318,8 @@ class TestRequiresAEDTVisibility:
             "get_pyaedt_logs",
             "find_api",
             "get_guidelines_for",
+            "load_tools",
+            "call_loaded_tool",
         }
 
         async def _list():
