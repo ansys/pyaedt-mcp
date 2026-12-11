@@ -38,6 +38,16 @@ environment:
 
    pip install git+https://github.com/ansys/pyaedt-mcp.git
 
+Install optional toolkits
+-------------------------
+
+The AEDT antenna and radar explorer toolkits are not installed by default.
+Add the ``toolkits`` extra to install them:
+
+.. code-block:: bash
+
+   pip install "ansys-aedt-mcp[toolkits] @ git+https://github.com/ansys/pyaedt-mcp.git"
+
 Install PyAEDT-MCP from source
 ------------------------------
 
