@@ -1,0 +1,49 @@
+
+
+
+
+
+
+:class:`DynamicToolError`
+=========================
+
+
+.. py:exception:: ansys.aedt.mcp.dynamic_tools.DynamicToolError
+
+   Bases: :py:obj:`Exception`
+
+
+   
+   Raised when dynamic tools cannot be loaded or called.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.aedt.mcp.dynamic_tools import DynamicToolError
+
+
+
+
+

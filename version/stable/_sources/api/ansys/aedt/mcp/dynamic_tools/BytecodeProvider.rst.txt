@@ -1,0 +1,123 @@
+
+
+
+
+
+
+:class:`BytecodeProvider`
+=========================
+
+
+.. py:class:: ansys.aedt.mcp.dynamic_tools.BytecodeProvider(root: pathlib.Path)
+
+   Bases: :py:obj:`fastmcp.server.providers.local_provider.LocalProvider`
+
+
+   
+   Serve the MCP components defined in a folder of ``.pyc`` files.
+
+   This is the bytecode counterpart of ``FileSystemProvider``, which only reads
+   ``.py`` files. Files that fail to import are listed in ``failed_files``.
+
+   :Parameters:
+
+       **root** : :obj:`Path`
+           Folder that holds the ``.pyc`` files compiled for the running Python.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+.. py:currentmodule:: BytecodeProvider
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+   .. tab-item:: Properties
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~failed_files`
+            - Bytecode files that failed to import or register.
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~root`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.aedt.mcp.dynamic_tools import BytecodeProvider
+
+Property detail
+---------------
+
+.. py:property:: failed_files
+   :type: dict[pathlib.Path, str]
+
+
+   
+   Bytecode files that failed to import or register.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: root
+
+
+
+
+

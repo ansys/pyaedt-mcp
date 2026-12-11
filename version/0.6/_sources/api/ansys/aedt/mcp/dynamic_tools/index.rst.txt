@@ -1,0 +1,360 @@
+
+
+
+
+
+
+The ``dynamic_tools.py`` module
+===============================
+
+.. py:module:: ansys.aedt.mcp.dynamic_tools
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: dynamic_tools
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.aedt.mcp.dynamic_tools.BytecodeProvider`
+            - Serve the MCP components defined in a folder of ``.pyc`` files.
+
+
+
+
+    .. tab-item:: Exceptions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~ansys.aedt.mcp.dynamic_tools.DynamicToolError`
+            - Raised when dynamic tools cannot be loaded or called.
+
+
+
+    .. tab-item:: Functions
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~dynamic_tool_roots`
+            - Return the folders under which dynamic tool folders are accepted.
+
+
+          * - :py:obj:`~normalize_dynamic_tool_path`
+            - Convert a path or ``file://`` URI to an absolute path without resolving links.
+
+
+          * - :py:obj:`~check_dynamic_tool_folder`
+            - Raise ``DynamicToolError`` if ``folder`` cannot be loaded.
+
+
+          * - :py:obj:`~load_dynamic_tools`
+            - Add the tools in a dynamic tool folder to ``app``.
+
+
+          * - :py:obj:`~loaded_dynamic_tool_names`
+            - Return the names of every tool added through ``load_dynamic_tools``.
+
+
+          * - :py:obj:`~call_dynamic_tool`
+            - Call a tool added through ``load_dynamic_tools``.
+
+
+          * - :py:obj:`~unload_all_dynamic_tools`
+            - Remove every loaded dynamic tool folder from ``app``.
+
+
+
+
+    .. tab-item:: Constants
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~DYNAMIC_TOOL_ROOTS_ENV`
+            - 
+
+
+          * - :py:obj:`~BYTECODE_SUBFOLDER`
+            - 
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> BytecodeProvider</api/ansys/aedt/mcp/dynamic_tools/BytecodeProvider>
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-md-lightning_bolt"></span> DynamicToolError</api/ansys/aedt/mcp/dynamic_tools/DynamicToolError>
+
+
+
+
+
+
+
+Description
+-----------
+
+Load MCP tools dynamically from a folder of Python files.
+
+Functions decorated with ``fastmcp.tools.tool`` in the Python files of a folder
+are added to the running server on demand, through the ``load_tools`` and
+``call_loaded_tool`` tools defined in ``tools.py``.
+
+A folder can hold Python sources (``.py``) or only compiled bytecode
+(``.pyc``). Bytecode can sit directly in the folder or in a subfolder named
+after the Python version that compiled it, such as ``cp313`` or ``cp314``, so
+that one folder can serve several Python versions.
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+Module detail
+-------------
+
+.. py:function:: dynamic_tool_roots() -> list[pathlib.Path]
+
+   
+   Return the folders under which dynamic tool folders are accepted.
+
+   An empty list means that any folder is accepted.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: normalize_dynamic_tool_path(path: str) -> pathlib.Path
+
+   
+   Convert a path or ``file://`` URI to an absolute path without resolving links.
+
+   Folders are often reached through junctions or symlinks, so the path is kept
+   as the client sees it and is not resolved to its link target.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: check_dynamic_tool_folder(folder: pathlib.Path) -> None
+
+   
+   Raise ``DynamicToolError`` if ``folder`` cannot be loaded.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: load_dynamic_tools(app: fastmcp.FastMCP, path: str) -> tuple[dict[str, Any], bool]
+   :async:
+
+
+   
+   Add the tools in a dynamic tool folder to ``app``.
+
+
+   :Parameters:
+
+       **app** : :obj:`FastMCP`
+           Server that receives the tools.
+
+       **path** : :class:`python:str`
+           Absolute path or ``file://`` URI of the dynamic tool folder. The folder
+           holds ``.py`` files, or only ``.pyc`` files directly or in a subfolder
+           named after the Python version, such as ``cp314``.
+
+
+
+   :Returns:
+
+       :class:`python:tuple`\[:class:`python:dict`, :ref:`bool <python:bltin-boolean-values>`]
+           Summary with the folder, the tool definitions, and the files that failed
+           to load, and whether new tools were added to ``app``.
+
+
+
+
+   :Raises:
+
+       :obj:`DynamicToolError`
+           If the folder is not allowed, holds no tools, holds bytecode for another
+           Python version, or reuses tool names.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: loaded_dynamic_tool_names() -> set[str]
+   :async:
+
+
+   
+   Return the names of every tool added through ``load_dynamic_tools``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: call_dynamic_tool(app: fastmcp.FastMCP, name: str, arguments: dict[str, Any]) -> fastmcp.tools.ToolResult
+   :async:
+
+
+   
+   Call a tool added through ``load_dynamic_tools``.
+
+
+
+
+
+
+
+
+
+   :Raises:
+
+       :obj:`DynamicToolError`
+           If ``name`` is not a loaded dynamic tool.
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:function:: unload_all_dynamic_tools(app: fastmcp.FastMCP) -> None
+
+   
+   Remove every loaded dynamic tool folder from ``app``.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   ..
+       !! processed by numpydoc !!
+
+.. py:data:: DYNAMIC_TOOL_ROOTS_ENV
+   :value: 'PYAEDT_MCP_DYNAMIC_TOOL_ROOTS'
+
+
+.. py:data:: BYTECODE_SUBFOLDER
+
+
+
