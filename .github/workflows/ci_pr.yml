@@ -185,7 +185,7 @@ jobs:
         python-version: ['3.12', '3.13', '3.14', '3.15']
     steps:
       - name: "Build wheelhouse and perform smoke test"
-        uses: ansys/actions/build-wheelhouse@9498ed60a0a495d15d94b6341560a5daa10ae87e # main, includes ansys/actions#1691 (unzip fix on Windows)
+        uses: ansys/actions/build-wheelhouse@9498ed60a0a495d15d94b6341560a5daa10ae87e # zizmor: ignore[stale-action-refs] untagged main commit with the Windows unzip fix (ansys/actions#1691); move back to a release tag once it ships
         with:
           library-name: ${{ env.PACKAGE_NAME }}
           operating-system: ${{ matrix.os }}
