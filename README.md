@@ -55,6 +55,16 @@ Or use `uv`:
 uv pip install git+https://github.com/ansys/pyaedt-mcp.git
 ```
 
+### Optional toolkits
+
+The AEDT antenna and radar explorer toolkits are not installed by default.
+Add the `toolkits` extra to install them:
+
+```bash
+pip install "ansys-aedt-mcp[toolkits] @ git+https://github.com/ansys/pyaedt-mcp.git"
+uvx --python 3.13 --from "ansys-aedt-mcp[toolkits] @ git+https://github.com/ansys/pyaedt-mcp.git" ansys-aedt-mcp
+```
+
 ### Windows installer
 
 Windows releases include `PyAEDT-MCP-Installer-windows.exe`:

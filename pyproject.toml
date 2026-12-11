@@ -48,6 +48,10 @@ dependencies = [
   "ansys-common-mcp>=0.3.3",
   "typer==0.29.3",
   "filelock>=3.12",
+]
+
+[project.optional-dependencies]
+toolkits = [
   "ansys-aedt-toolkits-antenna>=0.10.0",
   "ansys-aedt-toolkits-radar-explorer>=0.4.0",
 ]
