@@ -9,6 +9,22 @@ This section contains the release notes for PyAEDT-MCP.
 
 .. towncrier release notes start
 
+`0.6.1 <https://github.com/ansys/pyaedt-mcp/releases/tag/v0.6.1>`_ - 2026-12-11
+===============================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Move antenna and radar toolkits to an optional toolkits extra
+          - `#198 <https://github.com/ansys/pyaedt-mcp/pull/198>`_
+
+
 `0.6.0 <https://github.com/ansys/pyaedt-mcp/releases/tag/v0.6.0>`_ - 2026-12-11
 ===============================================================================
 
