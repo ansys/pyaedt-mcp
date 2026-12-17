@@ -284,6 +284,10 @@ configuration, or to the command used to start an HTTP server.
      - Off
      - Hide AEDT-only tools until an AEDT connection is established, reducing
        the initial client context.
+   * - ``--tool-timeout SECONDS``
+     - Per-tool tiers
+     - Use the same execution timeout, in seconds, for every tool instead of the
+       default 30, 120, and 600 second tiers. Use it for long solves or scripts.
    * - ``--http-host HOST``
      - ``127.0.0.1``
      - Network interface used by HTTP transport. This argument applies only

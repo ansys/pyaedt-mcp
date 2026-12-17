@@ -131,6 +131,42 @@ def test_main_accepts_dynamic_tool_discovery_flag():
 
 
 @pytest.mark.unit
+def test_tool_timeout_flag_overrides_every_tool_timeout():
+    """--tool-timeout applies one timeout to every registered tool."""
+    from fastmcp.tools import Tool
+
+    from ansys.aedt.mcp import app as package_mcp
+    from ansys.aedt.mcp.server import launcher
+
+    tools = [c for c in package_mcp.local_provider._components.values() if isinstance(c, Tool)]
+    original = {tool.name: tool.timeout for tool in tools}
+    try:
+        with patch.object(asyncio, "run"):
+            launcher(["--tool-timeout", "3600"])
+
+        assert package_mcp._cli_config["tool_timeout"] == 3600.0
+        registered = [
+            c for c in package_mcp.local_provider._components.values() if isinstance(c, Tool)
+        ]
+        assert registered
+        assert {tool.timeout for tool in registered} == {3600.0}
+    finally:
+        for tool in package_mcp.local_provider._components.values():
+            if isinstance(tool, Tool) and tool.name in original:
+                tool.timeout = original[tool.name]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("value", ["0", "-5", "abc"])
+def test_tool_timeout_flag_rejects_invalid_values(value):
+    """--tool-timeout must be a positive number."""
+    from ansys.aedt.mcp.server import launcher
+
+    with pytest.raises(SystemExit):
+        launcher(["--tool-timeout", value])
+
+
+@pytest.mark.unit
 def test_launcher_disables_only_context_tag_by_default(monkeypatch):
     """Default startup should keep the full AEDT tool surface visible."""
     from ansys.aedt.mcp.server import app, launcher
