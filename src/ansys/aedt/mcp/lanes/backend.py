@@ -24,7 +24,8 @@ with a per-lane secret in :data:`TOKEN_ENV`. When :func:`server.launcher
 * removes the secret from the environment so AEDT and any other child
   process never inherit it,
 * requires the lane bearer token on every HTTP request, and
-* applies the PyAEDT version fixes from :mod:`.aedt_compat`.
+* applies the PyAEDT version fixes from :mod:`ansys.aedt.mcp.aedt_compat`
+  with lane-specific recovery advice.
 
 Without the variable, the server behaves exactly as before.
 """
@@ -101,10 +102,10 @@ def apply_lane_backend_hooks(app: FastMCP) -> bool:
     if not token:
         return False
 
-    from ansys.aedt.mcp.lanes import aedt_compat
+    from ansys.aedt.mcp import aedt_compat
 
     try:
-        aedt_compat.install()
+        aedt_compat.install(clash_hint=aedt_compat.LANE_CLASH_HINT)
     except Exception as exc:  # The fixes are best effort; never block the backend.
         sys.stderr.write(f"ansys-aedt-mcp lanes: AEDT version fixes not applied: {exc!r}\n")
 
