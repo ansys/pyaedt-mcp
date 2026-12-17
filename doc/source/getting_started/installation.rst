@@ -11,7 +11,7 @@ You can run PyAEDT-MCP in two modes:
 Check prerequisites
 -------------------
 
-- Python 3.13 or later (3.13 recommended)
+- Python 3.12 through 3.15 (3.13 recommended)
 - `Git <https://git-scm.com/downloads>`_ to install or run PyAEDT-MCP directly
    from this repository with ``uv``
 - AEDT 2022 R2 or later for gRPC workflows
@@ -37,6 +37,16 @@ environment:
 .. code-block:: bash
 
    pip install git+https://github.com/ansys/pyaedt-mcp.git
+
+Install optional toolkits
+-------------------------
+
+The AEDT antenna and radar explorer toolkits are not installed by default.
+Add the ``toolkits`` extra to install them:
+
+.. code-block:: bash
+
+   pip install "ansys-aedt-mcp[toolkits] @ git+https://github.com/ansys/pyaedt-mcp.git"
 
 Install PyAEDT-MCP from source
 ------------------------------
