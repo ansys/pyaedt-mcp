@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""In-process PyAEDT version fixes applied by lane backends.
+"""In-process PyAEDT version fixes applied by the MCP server and lane backends.
 
 PyAEDT treats the newest installed AEDT that is not newer than its
 ``CURRENT_STABLE_AEDT_VERSION`` as the default. With a newer AEDT installed,
@@ -27,7 +27,7 @@ version (``[WinError 127] The specified procedure could not be found``).
 :func:`install` addresses this without modifying PyAEDT:
 
 * The default version becomes the newest installed AEDT, or the one chosen
-  with ``--aedt-version``.
+  with ``--aedt-version`` (lanes) or ``--version`` (server).
 * Attaching to a local port uses the version of the AEDT process on that port.
 * Attaching to a version the process can no longer load fails fast with an
   actionable message.
@@ -44,12 +44,21 @@ from pathlib import Path
 import re
 from typing import Any
 
-VERSION_ENV = "ANSYS_AEDT_MCP_LANE_AEDT_VERSION"
-"""Environment variable forwarding ``--aedt-version`` to lane backends."""
+VERSION_ENV = "ANSYS_AEDT_MCP_AEDT_VERSION"
+"""Environment variable with the default AEDT version preference."""
+
+LEGACY_VERSION_ENV = "ANSYS_AEDT_MCP_LANE_AEDT_VERSION"
+"""Former name of :data:`VERSION_ENV`, still read for compatibility."""
 
 DEFAULT_PREFERENCE = "latest"
 
-_MARKER = "_ansys_aedt_mcp_lanes_patched"
+SERVER_CLASH_HINT = "Restart the MCP server to work with this AEDT version."
+LANE_CLASH_HINT = (
+    "Run recycle_lane to restart this lane's backend, then connect again, "
+    "or spawn_lane a new lane for this AEDT version."
+)
+
+_MARKER = "_ansys_aedt_mcp_version_patched"
 _RELEASE_RE = re.compile(r"^\d{4}\.\d$")
 _LOCAL_MACHINES = {"", "localhost", "127.0.0.1", "::1"}
 _VERSION_PATTERNS = (
@@ -63,6 +72,9 @@ logger = logging.getLogger(__name__)
 
 _loaded_plugin_dir: str | None = None
 """Installation directory of the AEDT gRPC client loaded by this process."""
+
+_clash_hint: str = SERVER_CLASH_HINT
+"""Recovery advice appended to :class:`AedtVersionClashError` messages."""
 
 
 class AedtVersionClashError(RuntimeError):
@@ -196,6 +208,7 @@ def rewrite_desktop_arguments(
     installed: dict[str, str],
     loaded_plugin_dir: str | None,
     reusing_session: bool,
+    clash_hint: str = SERVER_CLASH_HINT,
 ) -> list[str]:
     """Fix ``Desktop.__init__`` arguments in place.
 
@@ -212,6 +225,8 @@ def rewrite_desktop_arguments(
     reusing_session : bool
         Whether PyAEDT is about to return an existing session. In that case
         nothing is changed.
+    clash_hint : str, default: :data:`SERVER_CLASH_HINT`
+        Recovery advice appended to the version clash error.
 
     Returns
     -------
@@ -248,11 +263,10 @@ def rewrite_desktop_arguments(
         target_dir = installed.get(key) if normalized else None
         if target_dir and not _same_dir(target_dir, loaded_plugin_dir):
             raise AedtVersionClashError(
-                f"This lane backend already loaded the AEDT gRPC client from {loaded_plugin_dir}, "
+                f"This process already loaded the AEDT gRPC client from {loaded_plugin_dir}, "
                 f"so it cannot attach to AEDT {target} ({target_dir}) in the same process "
                 "(PyAEDT would fail with '[WinError 127] The specified procedure could not be "
-                "found'). Run recycle_lane to restart this lane's backend, then connect again, "
-                "or spawn_lane a new lane for this AEDT version."
+                f"found'). {clash_hint}"
             )
     return notes
 
@@ -303,6 +317,7 @@ def _patch_desktop() -> None:
                 installed=aedt_versions.installed_versions,
                 loaded_plugin_dir=_loaded_plugin_dir,
                 reusing_session=reusing,
+                clash_hint=_clash_hint,
             )
         except AedtVersionClashError:
             raise
@@ -317,7 +332,7 @@ def _patch_desktop() -> None:
     desktop_cls.__init__ = patched_init  # type: ignore[method-assign]
 
 
-def install(preference: str | None = None) -> str | None:
+def install(preference: str | None = None, clash_hint: str = SERVER_CLASH_HINT) -> str | None:
     """Apply the version fixes to this process.
 
     Calling it more than once is safe.
@@ -325,20 +340,30 @@ def install(preference: str | None = None) -> str | None:
     Parameters
     ----------
     preference : str, optional
-        AEDT version preference. Defaults to :data:`VERSION_ENV`, then ``"latest"``.
+        AEDT version preference. Defaults to :data:`VERSION_ENV`, then
+        :data:`LEGACY_VERSION_ENV`, then ``"latest"``.
+    clash_hint : str, default: :data:`SERVER_CLASH_HINT`
+        Recovery advice given when the process cannot load another AEDT version.
 
     Returns
     -------
     str or None
         Pinned default version, or ``None`` if the PyAEDT default is kept.
     """
+    global _clash_hint
     from ansys.aedt.core.internal.aedt_versions import aedt_versions
 
-    preference = preference or os.environ.get(VERSION_ENV) or DEFAULT_PREFERENCE
+    _clash_hint = clash_hint
+    preference = (
+        preference
+        or os.environ.get(VERSION_ENV)
+        or os.environ.get(LEGACY_VERSION_ENV)
+        or DEFAULT_PREFERENCE
+    )
     pinned = resolve_default_version(preference, aedt_versions.installed_versions)
     if pinned is not None:
         pin_default_version(pinned)
-        logger.warning("Default AEDT version pinned to %s (--aedt-version %s).", pinned, preference)
+        logger.info("Default AEDT version pinned to %s (preference %r).", pinned, preference)
     _patch_grpc_plugin()
     _patch_desktop()
     return pinned

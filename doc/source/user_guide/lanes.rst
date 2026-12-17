@@ -80,7 +80,9 @@ Proxy options
 ``--aedt-version {latest,pyaedt,VERSION}``
     Default AEDT version used by lane backends: the newest installed version
     (``latest``, the default), the PyAEDT default (``pyaedt``), or a version
-    such as ``2026.1``. Also read from ``ANSYS_AEDT_MCP_LANE_AEDT_VERSION``.
+    such as ``2026.1``. Also read from ``ANSYS_AEDT_MCP_AEDT_VERSION`` (or the
+    former ``ANSYS_AEDT_MCP_LANE_AEDT_VERSION``). The regular server applies
+    the same default; see :ref:`aedt_version_selection`.
 
 ``--dynamic-tool-discovery`` cannot be forwarded to lanes. The proxy opens an
 MCP session for each call, so AEDT-only tools would never be advertised.
