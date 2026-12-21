@@ -9,6 +9,38 @@ This section contains the release notes for PyAEDT-MCP.
 
 .. towncrier release notes start
 
+`0.6.2 <https://github.com/ansys/pyaedt-mcp/releases/tag/v0.6.2>`_ - 2026-12-21
+===============================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump https://github.com/ansys/pre-commit-hooks from v0.8.4 to 0.8.5 in the pre-commit group
+          - `#200 <https://github.com/ansys/pyaedt-mcp/pull/200>`_
+
+        * - Bump sphinx-autodoc-typehints from 3.17.7 to 3.17.10 in the pip-deps group
+          - `#201 <https://github.com/ansys/pyaedt-mcp/pull/201>`_
+
+        * - Require PyAEDT 1.12.0 for AEDT 2027 R1
+          - `#202 <https://github.com/ansys/pyaedt-mcp/pull/202>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v0.6.0
+          - `#197 <https://github.com/ansys/pyaedt-mcp/pull/197>`_
+
+
 `0.6.1 <https://github.com/ansys/pyaedt-mcp/releases/tag/v0.6.1>`_ - 2026-12-11
 ===============================================================================
 
