@@ -174,9 +174,13 @@ class PyAEDTMCP(PyAnsysBaseMCP):
                     f"{context.aedt_machine}:{context.aedt_port}..."
                 )
 
-                # Connect to running AEDT instance
+                # Connect to running AEDT instance. ``latest`` and ``pyaedt`` are
+                # default-version preferences handled by ``aedt_compat``.
+                version = context.aedt_version
+                if str(version).strip().lower() in {"latest", "pyaedt"}:
+                    version = None
                 context.desktop = Desktop(
-                    version=context.aedt_version,
+                    version=version,
                     non_graphical=context.non_graphical,
                     new_desktop=False,
                     machine=context.aedt_machine,
@@ -253,6 +257,24 @@ def _run_lanes(argv: list[str]) -> None:
         raise SystemExit(exit_code)
 
 
+def _apply_aedt_version_fixes(version: str | None) -> None:
+    """Default to the newest installed AEDT and attach with the session's version.
+
+    Parameters
+    ----------
+    version : str, optional
+        ``--version`` value. When given it becomes the default AEDT version;
+        otherwise :data:`ansys.aedt.mcp.aedt_compat.VERSION_ENV` or ``"latest"`` is used.
+    """
+    from ansys.aedt.mcp import aedt_compat
+
+    try:
+        preference = aedt_compat.validate_preference(version) if version else None
+        aedt_compat.install(preference)
+    except Exception as exc:  # The fixes are best effort; never block the server.
+        logger.warning(f"AEDT version fixes not applied: {exc!r}")
+
+
 def launcher(argv: list[str] | None = None) -> None:
     """Entry point for the MCP server.
 
@@ -298,7 +320,8 @@ def launcher(argv: list[str] | None = None) -> None:
         "--version",
         dest="aedt_version",
         default=None,
-        help="AEDT version to use (e.g., '2026.1' or '261')",
+        help="Default AEDT version (e.g., '2026.1' or '261'). Defaults to the newest "
+        "installed AEDT ('latest'); use 'pyaedt' to keep the PyAEDT default.",
     )
     parser.add_argument(
         "--non-graphical",
@@ -416,6 +439,13 @@ def launcher(argv: list[str] | None = None) -> None:
         from ansys.aedt.mcp.tools import REQUIRES_AEDT_TAG
 
         app.disable(tags={REQUIRES_AEDT_TAG})
+
+    # Lane backends apply the same fixes with lane-specific advice in
+    # ``apply_lane_backend_hooks``.
+    from ansys.aedt.mcp.lanes.backend import is_lane_backend
+
+    if not is_lane_backend():
+        _apply_aedt_version_fixes(args.aedt_version)
 
     if args.transport_type == "stdio":
         asyncio.run(app.run_stdio_async())

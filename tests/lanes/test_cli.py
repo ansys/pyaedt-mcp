@@ -25,8 +25,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ansys.aedt.mcp import server
-from ansys.aedt.mcp.lanes import aedt_compat, backend, cli, proxy
+from ansys.aedt.mcp import aedt_compat, server
+from ansys.aedt.mcp.lanes import backend, cli, proxy
 
 from .conftest import HOST
 
@@ -132,7 +132,7 @@ def test_http_with_token_becomes_a_lane_backend(monkeypatch, no_run, restore_app
     server.launcher(["--transport", "http"])
 
     no_run.assert_called_once()
-    install.assert_called_once_with()
+    install.assert_called_once_with(clash_hint=aedt_compat.LANE_CLASH_HINT)
     assert backend.TOKEN_ENV not in os.environ
     assert restore_app_auth.auth is not None
 
@@ -145,7 +145,7 @@ def test_http_with_token_becomes_a_lane_backend(monkeypatch, no_run, restore_app
 @pytest.mark.unit
 def test_apply_hooks_without_token_is_a_no_op(monkeypatch, restore_app_auth):
     monkeypatch.delenv(backend.TOKEN_ENV, raising=False)
-    monkeypatch.setattr(aedt_compat, "install", lambda: pytest.fail("must not patch PyAEDT"))
+    monkeypatch.setattr(aedt_compat, "install", lambda **_: pytest.fail("must not patch PyAEDT"))
     restore_app_auth.auth = None
 
     assert backend.is_lane_backend() is False
@@ -170,7 +170,7 @@ def test_apply_hooks_pops_token_and_installs_verifier(monkeypatch, restore_app_a
 
 @pytest.mark.unit
 def test_apply_hooks_survives_failing_aedt_fixes(monkeypatch, restore_app_auth, capsys):
-    def _boom():
+    def _boom(**_):
         raise RuntimeError("no pyaedt")
 
     monkeypatch.setattr(aedt_compat, "install", _boom)

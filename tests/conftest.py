@@ -41,6 +41,19 @@ def file_tmp_root(tmp_path_factory, request):
         pass
 
 
+@pytest.fixture(autouse=True)
+def _no_aedt_version_fixes(request, monkeypatch):
+    """Keep ``server.launcher`` from patching PyAEDT in tests.
+
+    Tests marked with ``real_aedt_version_fixes`` keep the real behavior.
+    """
+    if request.node.get_closest_marker("real_aedt_version_fixes"):
+        return
+    from ansys.aedt.mcp import server
+
+    monkeypatch.setattr(server, "_apply_aedt_version_fixes", lambda version: None)
+
+
 @pytest.fixture
 def test_tmp_dir(file_tmp_root, request):
     """Create a per-test temporary directory for generated artifacts."""

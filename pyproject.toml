@@ -145,6 +145,7 @@ markers = [
   "general: marks the live AEDT system tests that cover the general tool surface",
   "unit: marks tests as unit tests (do not require running AEDT instance)",
   "slow: Tests that take a long time to run",
+  "real_aedt_version_fixes: let server.launcher apply the AEDT version fixes",
 ]
 testpaths = ["tests"]
 

@@ -14,13 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Unit tests for the in-process PyAEDT version fixes of lane backends."""
+"""Unit tests for the in-process PyAEDT version fixes of the MCP server and lane backends."""
 
 import warnings
 
 import pytest
 
-from ansys.aedt.mcp.lanes import aedt_compat
+from ansys.aedt.mcp import aedt_compat
 
 # PyAEDT's import chain emits third-party DeprecationWarnings.
 with warnings.catch_warnings():
@@ -150,13 +150,14 @@ def _args(**overrides):
     return {**base, **overrides}
 
 
-def _rewrite(arguments, session=("2027.1", False), loaded=None, reusing=False):
+def _rewrite(arguments, session=("2027.1", False), loaded=None, reusing=False, **kwargs):
     return aedt_compat.rewrite_desktop_arguments(
         arguments,
         find_session=lambda port: session if port == 50051 else None,
         installed=INSTALLED,
         loaded_plugin_dir=loaded,
         reusing_session=reusing,
+        **kwargs,
     )
 
 
@@ -203,8 +204,58 @@ def test_reused_session_is_untouched():
 
 
 def test_attach_to_other_version_than_loaded_plugin_fails_fast():
-    with pytest.raises(aedt_compat.AedtVersionClashError, match="recycle_lane"):
+    with pytest.raises(aedt_compat.AedtVersionClashError, match="Restart the MCP server"):
         _rewrite(_args(), loaded=V261)
+
+
+def test_version_clash_in_lane_suggests_recycle():
+    with pytest.raises(aedt_compat.AedtVersionClashError, match="recycle_lane"):
+        _rewrite(_args(), loaded=V261, clash_hint=aedt_compat.LANE_CLASH_HINT)
+
+
+def test_install_reads_legacy_env(versions, monkeypatch):
+    from ansys.aedt.core import desktop as desktop_mod
+    from ansys.aedt.core.internal import grpc_plugin_dll_class as plugin_mod
+
+    monkeypatch.setattr(desktop_mod.Desktop, "__init__", desktop_mod.Desktop.__init__)
+    monkeypatch.setattr(plugin_mod.AEDT, "__init__", plugin_mod.AEDT.__init__)
+    monkeypatch.delenv(aedt_compat.VERSION_ENV, raising=False)
+    monkeypatch.setenv(aedt_compat.LEGACY_VERSION_ENV, "pyaedt")
+    assert aedt_compat.install() is None
+    assert versions.current_version == "2026.1"
+
+
+@pytest.mark.real_aedt_version_fixes
+@pytest.mark.parametrize(("argv", "expected"), [([], None), (["--version", "261"], "2026.1")])
+def test_server_launcher_applies_fixes(monkeypatch, argv, expected):
+    import asyncio
+    from unittest.mock import MagicMock, patch
+
+    from ansys.aedt.mcp import server
+    from ansys.aedt.mcp.lanes import backend
+
+    install = MagicMock()
+    monkeypatch.setattr(aedt_compat, "install", install)
+    monkeypatch.delenv(backend.TOKEN_ENV, raising=False)
+    with patch.object(asyncio, "run"):
+        server.launcher(argv)
+    install.assert_called_once_with(expected)
+
+
+@pytest.mark.real_aedt_version_fixes
+def test_server_launcher_survives_failing_fixes(monkeypatch):
+    import asyncio
+    from unittest.mock import patch
+
+    from ansys.aedt.mcp import server
+
+    def _boom(preference):
+        raise RuntimeError("no pyaedt")
+
+    monkeypatch.setattr(aedt_compat, "install", _boom)
+    with patch.object(asyncio, "run") as run:
+        server.launcher([])
+    run.assert_called_once()
 
 
 def test_same_version_as_loaded_plugin_is_allowed():

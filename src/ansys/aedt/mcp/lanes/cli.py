@@ -35,7 +35,8 @@ import os
 import sys
 from typing import Any
 
-from ansys.aedt.mcp.lanes import aedt_compat, dashboard, proxy, registry as reg_mod, spawner
+from ansys.aedt.mcp import aedt_compat
+from ansys.aedt.mcp.lanes import dashboard, proxy, registry as reg_mod, spawner
 
 PROG = "ansys-aedt-mcp --lanes"
 SUBCOMMANDS = ("status", "stop", "reap", "reset", "unlock", "dashboard")

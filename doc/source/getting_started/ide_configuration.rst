@@ -263,8 +263,10 @@ configuration, or to the command used to start an HTTP server.
      - AEDT gRPC port for a startup connection. Values must be from 1 through
        65535.
    * - ``--version VERSION``
-     - Unset
-     - AEDT version to use, for example ``2026.1`` or ``261``.
+     - ``latest``
+     - Default AEDT version, for example ``2026.1`` or ``261``. ``latest``
+       uses the newest installed release and ``pyaedt`` keeps the PyAEDT
+       default. See :ref:`aedt_version_selection`.
    * - ``--graphical``
      - Non-graphical
      - Launch AEDT with its graphical interface. Omit it to use the default
@@ -303,6 +305,24 @@ specific AEDT gRPC session and register the optional context tools:
 .. code-block:: console
 
    ansys-aedt-mcp --connect --machine 192.168.1.100 --port 50051 --include-context
+
+.. _aedt_version_selection:
+
+AEDT version selection
+~~~~~~~~~~~~~~~~~~~~~~
+
+When several AEDT versions are installed, PyAEDT-MCP:
+
+* Uses the newest installed AEDT release whenever no version is given, for
+  example in ``launch_aedt``. Change this default with ``--version`` or the
+  ``ANSYS_AEDT_MCP_AEDT_VERSION`` environment variable.
+* Attaches to a local AEDT session with the version of that session, so
+  ``connect_to_aedt(port=...)`` does not start a new AEDT by mistake.
+
+A server process can only load the gRPC client of one AEDT version. After it
+works with one version, for example 2026 R1, a request for another version,
+for example 2027 R1, fails with a message asking you to restart the MCP server.
+Sessions of the first version remain usable.
 
 Next steps
 ----------
