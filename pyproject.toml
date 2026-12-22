@@ -54,6 +54,7 @@ dependencies = [
 toolkits = [
   "ansys-aedt-toolkits-antenna>=0.10.0",
   "ansys-aedt-toolkits-radar-explorer>=0.4.0",
+  "ansys-pyetk>=0.6.0",
 ]
 
 [dependency-groups]

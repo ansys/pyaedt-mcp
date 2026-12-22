@@ -57,7 +57,8 @@ uv pip install git+https://github.com/ansys/pyaedt-mcp.git
 
 ### Optional toolkits
 
-The AEDT antenna and radar explorer toolkits are not installed by default.
+The AEDT antenna, radar explorer, and electronic transformer (PyETK) toolkits
+are not installed by default.
 Add the `toolkits` extra to install them:
 
 ```bash

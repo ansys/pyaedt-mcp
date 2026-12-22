@@ -41,7 +41,8 @@ environment:
 Install optional toolkits
 -------------------------
 
-The AEDT antenna and radar explorer toolkits are not installed by default.
+The AEDT antenna, radar explorer, and electronic transformer (PyETK) toolkits
+are not installed by default.
 Add the ``toolkits`` extra to install them:
 
 .. code-block:: bash
