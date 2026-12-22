@@ -9,6 +9,22 @@ This section contains the release notes for PyAEDT-MCP.
 
 .. towncrier release notes start
 
+`0.6.3 <https://github.com/ansys/pyaedt-mcp/releases/tag/v0.6.3>`_ - 2026-12-22
+===============================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Add PyETK toolkit to the toolkits extra
+          - `#204 <https://github.com/ansys/pyaedt-mcp/pull/204>`_
+
+
 `0.6.2 <https://github.com/ansys/pyaedt-mcp/releases/tag/v0.6.2>`_ - 2026-12-21
 ===============================================================================
 
