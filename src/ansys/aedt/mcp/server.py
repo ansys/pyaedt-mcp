@@ -228,6 +228,39 @@ def _validate_port(port: int) -> int:
     return port
 
 
+def _validate_timeout(value: str) -> float:
+    try:
+        seconds = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("Timeout must be a number of seconds") from None
+    if not seconds > 0:
+        raise argparse.ArgumentTypeError("Timeout must be greater than 0")
+    return seconds
+
+
+def apply_tool_timeout(server: Any, seconds: float) -> int:
+    """Set the same execution timeout on every registered tool.
+
+    Parameters
+    ----------
+    server : Any
+        FastMCP server whose registered tools are updated.
+    seconds : float
+        Timeout in seconds applied to each tool.
+
+    Returns
+    -------
+    int
+        Number of tools updated.
+    """
+    from fastmcp.tools import Tool
+
+    tools = [c for c in server.local_provider._components.values() if isinstance(c, Tool)]
+    for tool in tools:
+        tool.timeout = seconds
+    return len(tools)
+
+
 LANES_FLAG = "--lanes"
 
 
@@ -337,6 +370,15 @@ def launcher(argv: list[str] | None = None) -> None:
         help="Dynamically hide AEDT-only tools until a connection is established",
     )
     parser.add_argument(
+        "--tool-timeout",
+        dest="tool_timeout",
+        type=_validate_timeout,
+        default=None,
+        metavar="SECONDS",
+        help="Use the same execution timeout, in seconds, for every tool "
+        "(default: per-tool tiers of 30, 120, and 600 seconds)",
+    )
+    parser.add_argument(
         "--http-host",
         dest="http_host",
         default="127.0.0.1",
@@ -387,6 +429,7 @@ def launcher(argv: list[str] | None = None) -> None:
             "connect_on_startup": session.connect_on_startup,
             "include_context_tools": bool(args.include_context_tools),
             "dynamic_tool_discovery": bool(args.dynamic_tool_discovery),
+            "tool_timeout": args.tool_timeout,
             "http_host": args.http_host,
             "http_port": args.http_port,
             "cors_origins": cors_origins,
@@ -401,6 +444,10 @@ def launcher(argv: list[str] | None = None) -> None:
     importlib.import_module("ansys.aedt.mcp.tools")
     importlib.import_module("ansys.aedt.mcp.contexts")
     importlib.import_module("ansys.aedt.mcp.toolsets")
+
+    if args.tool_timeout is not None:
+        count = apply_tool_timeout(app, args.tool_timeout)
+        logger.info(f"Tool timeout set to {args.tool_timeout:g}s for {count} tools.")
 
     if args.include_context_tools:
         app.enable(tags={"pyaedt_context"})

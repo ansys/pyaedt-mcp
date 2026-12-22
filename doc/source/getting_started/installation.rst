@@ -116,6 +116,8 @@ Review important CLI options
      - Register optional guidance tools for AEDT and PyAEDT workflows.
    * - ``--dynamic-tool-discovery``
      - Hide AEDT-only tools until ``launch_aedt`` or ``connect_to_aedt`` succeeds.
+   * - ``--tool-timeout SECONDS``
+     - Use the same execution timeout for every tool instead of the default tiers.
    * - ``--http-host`` / ``--http-port``
      - Set the HTTP transport endpoint.
 

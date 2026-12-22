@@ -290,6 +290,11 @@ server indefinitely.
      - ``run_python_script``, ``run_python_code``, ``analyze_design``,
        and ``export_results``
 
+To use one timeout for every tool, start the server with
+``--tool-timeout SECONDS``, for example ``ansys-aedt-mcp --tool-timeout 3600``.
+Your MCP client can also enforce its own request timeout, so raise that limit
+too if calls are canceled sooner.
+
 Best practices
 --------------
 

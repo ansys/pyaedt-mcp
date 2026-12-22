@@ -30,6 +30,7 @@ Options:
     --connect                Connect to AEDT on startup
     --include-context        Register optional context helper tools
     --dynamic-tool-discovery Hide AEDT-only tools until a connection exists
+    --tool-timeout SECONDS   Use the same timeout for every tool
     --http-host HOST         HTTP transport host (default: 127.0.0.1)
     --http-port PORT         HTTP transport port (default: 8080)
     --cors-origins ORIGINS   Allowed CORS origins for HTTP transport
